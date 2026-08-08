@@ -1,0 +1,1 @@
+{"result":{"text":"begin italic style stretchy left square bracket italic M to the power of straight minus sign straight 1 end exponent italic L to the power of straight minus sign straight 1 end exponent italic T to the power of straight 2 stretchy right square bracket end style"},"status":"ok"}

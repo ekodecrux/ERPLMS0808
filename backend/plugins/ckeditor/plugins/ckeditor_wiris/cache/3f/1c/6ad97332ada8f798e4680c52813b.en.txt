@@ -1,0 +1,1 @@
+{"result":{"text":"open square brackets M to the power of negative sign 1 end exponent space L to the power of negative sign 1 end exponent space T to the power of negative sign 2 end exponent close square brackets"},"status":"ok"}

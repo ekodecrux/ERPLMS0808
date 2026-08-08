@@ -1,0 +1,100 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: erp-backend
+  profiles:
+    active: dev
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:erp}
+    username: ${DB_USERNAME:erp_user}
+    password: ${DB_PASSWORD:erp_pass}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      maximum-pool-size: 50
+      minimum-idle: 10
+      pool-name: erp-hikari-pool
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: create
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+    open-in-view: false
+  flyway:
+    enabled: false
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=10000,expireAfterWrite=600s
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:erp-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm}
+  expiration: 86400000
+  refresh-expiration: 604800000
+
+# Multi-Tenancy Configuration
+tenant:
+  type: DATABASE
+  datasources:
+    default:
+      url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:erp}
+  resolver:
+    type: HEADER
+    header-name: X-Tenant-ID
+
+# App Configuration
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:*}
+  upload:
+    base-path: ${UPLOAD_PATH:/uploads}
+    max-size: 52428800
+  sms:
+    provider: ${SMS_PROVIDER:twilio}
+    sid: ${SMS_SID}
+    token: ${SMS_TOKEN}
+    from: ${SMS_FROM}
+  push:
+    firebase:
+      credentials: ${FIREBASE_CREDENTIALS}
+
+# Logging
+logging:
+  level:
+    com.erp: DEBUG
+    org.hibernate.SQL: DEBUG
+  file:
+    name: logs/erp.log

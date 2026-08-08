@@ -1,0 +1,1 @@
+{"result":{"text":"open square brackets M to the power of 0 space L to the power of 1 space T to the power of 0 close square brackets"},"status":"ok"}

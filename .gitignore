@@ -1,0 +1,42 @@
+# --- Secrets / credentials (never push) ---
+application/config/database.php
+api/application/config/database.php
+backend/*firebase-adminsdk*.json
+backend/**/*firebase-adminsdk*.json
+
+# --- Composer dependencies (regenerate with `composer install`) ---
+/vendor/
+/api/vendor/
+/application/third_party/omnipay/vendor/
+/api/application/third_party/omnipay/vendor/
+
+# --- Logs ---
+/application/logs/*
+!/application/logs/index.html
+/api/application/logs/*
+!/api/application/logs/index.html
+
+# --- Runtime user-uploaded data (contains PII, not code) ---
+/uploads/
+/api/uploads/
+/backend/captcha_images/*
+
+# --- DB backups / temp dumps ---
+/backup/
+
+# --- Stray backup/debug artifacts ---
+/api/api04112023.zip
+/api/debug_log.txt
+
+# --- Local-only notes (not for the repo) ---
+GITHUB_PUSH_NOTES.md
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+target/
+dist/
+logs/
