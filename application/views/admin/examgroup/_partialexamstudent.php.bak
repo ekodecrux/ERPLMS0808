@@ -1,0 +1,188 @@
+<form method="post" action="<?php echo site_url('admin/examgroup/entrystudents') ?>" id="allot_exam_student">
+    <input type="hidden" name="exam_group_class_batch_exam_id" value="<?php echo $exam_id; ?>">
+    <input type="hidden" name="class_id" value="<?php echo $class_id; ?>">
+    <input type="hidden" name="section_id" value="<?php echo $section_id; ?>">
+    <input type="hidden" name="all_exam" value="true">
+    <?php
+    if (isset($resultlist) && !empty($resultlist)) {
+        ?>
+        <div class="row">
+
+            <div class="col-md-12">
+
+                <div class="table-responsive ptt10">
+
+                    <table class="table table-striped">
+                        <tbody>
+                            <tr>
+                                <th width="60">
+                                    <label class="checkbox-inline bolds">
+                                    <input type="checkbox" class="select_all"/> 
+                                    <?php echo $this->lang->line('all'); ?></label>
+                                </th>
+                                <th>January Present Days</th>
+                                <th>February Present Days</th>
+                                <th>March Present Days</th>
+                                <th>April Present Days</th>
+                                <th>May Present Days</th>
+                                <th>June Present Days</th>
+                                <th>July Present Days</th>
+                                <th>August Present Days</th>
+                                <th>September Present Days</th>
+                                <th>October Present Days</th>
+                                <th>November Present Days</th>
+                                <th>December Present Days</th>
+                                <th><?php echo $this->lang->line('admission_no'); ?></th>
+
+                                <th><?php echo $this->lang->line('student_name'); ?></th> 
+                                <th><?php echo $this->lang->line('father_name'); ?></th>
+                                
+                                <?php if ($sch_setting->category) { ?>
+                                
+                                <th><?php echo $this->lang->line('category'); ?></th>
+                                
+                                <?php } ?>
+                                
+                                <th><?php echo $this->lang->line('gender'); ?></th>
+
+
+                            </tr>
+                            <?php
+                            if (empty($resultlist)) {
+                                ?>
+                                <tr>
+                                    <td colspan="7" class="text-danger text-center"><?php echo $this->lang->line('no_record_found'); ?></td>
+                                </tr>
+                                <?php
+                            } else {
+                                $counter = 1; 
+                                
+                                foreach ($resultlist as $student) {
+
+                                        $q = "SELECT * FROM student_session where id=".$student['student_session_id']; 
+                                        $m  = $this->db->query($q);
+                                        $m1 =  $m->row_array();
+                                    ?>
+                                    <tr>
+                                        <td>
+
+                                            <input type="hidden" name="all_students[]" value="<?php echo $student['student_session_id']; ?>">
+                                            <input type="hidden" name="student_<?php echo $student['student_session_id']; ?>" value="<?php echo $student['id']; ?>">
+                                            <input class="checkbox" type="checkbox" name="student_session_id[]" value="<?php echo $student['student_session_id']; ?>" <?php echo ($student['onlineexam_student_id'] != 0) ? "checked" : ""; ?> />
+
+
+                                        </td>
+                                        <td>
+
+                                            <input value="<?php echo $m1['present_days'] ?>" type="text" name="january_days_<?php echo $student['student_session_id'] ?>" class="form-control">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['february_days'] ?>" type="text" name="february_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="February" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['march_days'] ?>" type="text" name="march_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="March" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['april_days'] ?>" type="text" name="april_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="April" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['may_days'] ?>" type="text" name="may_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="May" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['june_days'] ?>" type="text" name="june_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="June" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['july_days'] ?>" type="text" name="july_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="July" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['august_days'] ?>" type="text" name="august_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="August" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['september_days'] ?>" type="text" name="september_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="September" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['october_days'] ?>" type="text" name="october_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="October" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['november_days'] ?>" type="text" name="november_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="November" style="margin-bottom:3px;">
+                                        </td>
+                                        <td>
+                                            <input value="<?php echo $m1['december_days'] ?>" type="text" name="december_days_<?php echo $student['student_session_id'] ?>" class="form-control" placeholder="December">
+                                        </td>
+                                        <td><?php echo $student['admission_no']; ?></td>
+
+                                        <td><?php echo $this->customlib->getFullName($student['firstname'],$student['middlename'],$student['lastname'],$sch_setting->middlename,$sch_setting->lastname);?></td>
+                                        <td><?php echo $student['father_name']; ?></td>
+                                        <?php if ($sch_setting->category) { ?>
+                                        <td><?php echo $student['category']; ?></td>
+                                        <?php } ?>
+                                        <td><?php echo $student['gender']; ?></td>
+
+
+
+                                    </tr>
+                                    <?php
+                                }
+                            }
+                            ?>
+
+                            <!-- //ADDIGN DATA FOR VALUES FROM MONTH WISE REPORT CHECK UP CODE ORIGINAL CODE UP 50-127 22:09(DATE)-->
+
+
+
+                            <!-- <?php
+if (!empty($resultlist)) {
+    foreach ($resultlist as $student) {
+        ?>
+        <tr>
+            <td>
+                <input type="hidden" name="all_students[]" value="<?php echo $student['student_session_id']; ?>">
+                <input type="checkbox" name="student_session_id[]" value="<?php echo $student['student_session_id']; ?>" <?php echo ($student['onlineexam_student_id'] != 0) ? "checked" : ""; ?> />
+            </td>
+
+            <?php
+            // Loop over months 1 to 12
+            for ($m = 1; $m <= 12; $m++) {
+                $present_days = $this->stuattendence_model->count_attendance_obj($m, date('Y'), $student['student_session_id'], 1);
+                ?>
+                <td>
+                    <input type="text" value="<?php echo $present_days; ?>" name="<?php echo strtolower(date('F', mktime(0,0,0,$m,1))).'days'.$student['student_session_id']; ?>" class="form-control">
+                </td>
+                <?php
+            }
+            ?>
+
+            <td><?php echo $student['admission_no']; ?></td>
+            <td><?php echo $this->customlib->getFullName($student['firstname'],$student['middlename'],$student['lastname'],$sch_setting->middlename,$sch_setting->lastname); ?></td>
+            <td><?php echo $student['father_name']; ?></td>
+            <?php if ($sch_setting->category) { ?>
+                <td><?php echo $student['category']; ?></td>
+            <?php } ?>
+            <td><?php echo $student['gender']; ?></td>
+        </tr>
+        <?php
+    }
+}
+?> -->
+<!-- //END -->
+
+
+
+                        </tbody></table>
+
+                </div>
+
+                <?php if ($this->rbac->hasPrivilege('exam_assign_view_student', 'can_edit')) { ?>
+                    <button type="submit" class="btn btn-primary btn-sm pull-right" id="load" data-loading-text="<i class='fa fa-spinner fa-spin '></i> Please Wait.."><?php echo $this->lang->line('save'); ?>
+                    </button>
+                <?php } ?>
+            </div>
+        </div>
+        <?php
+    } else {
+        ?>        
+        <div class="alert alert-danger "><?php echo $this->lang->line('no_record_found'); ?></div>
+        <?php
+    }
+    ?>
+</form>

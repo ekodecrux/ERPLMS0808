@@ -1,0 +1,7 @@
+{
+    "require": {
+        "mikehaertl/phpwkhtmltopdf": "^2.5",
+        "mpdf/mpdf": "^8.0",
+        "google/apiclient": "^2.12"
+    }
+}

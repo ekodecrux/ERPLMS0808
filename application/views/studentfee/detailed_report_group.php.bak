@@ -1,0 +1,556 @@
+<?php
+$currency_symbol = $this->customlib->getSchoolCurrencyFormat();
+$months = MONTH_LIST;
+
+?>
+<style type="text/css">
+    .row.printing-btns {
+    display: inline-table;
+    margin-left: 14px;
+}
+</style>
+<div class="content-wrapper">
+    <section class="content-header"></section>
+    <!-- Main content -->
+    <section class="content">
+        <?php $this->load->view('reports/_finance'); ?>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box removeboxmius">
+                    <div class="box-header ptbnull"></div>
+                    
+                    <div class="">
+                        <div class="box-header ptbnull">
+                            <h3 class="box-title titlefix"><i class="fa fa-money"></i> Paid/Due Head Wise <?php echo $this->lang->line('collection') . " " . $this->lang->line('report'); ?></h3> 
+                        </div>
+                        <form action="<?php echo site_url('studentfee/detailed_report_group') ?>"  method="post" accept-charset="utf-8">
+                        <div class="box-body">
+                            <?php echo $this->customlib->getCSRF(); ?>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="exampleInputEmail1"><?php echo $this->lang->line('class'); ?></label><small class="req"> </small>
+                                        <select autofocus="" id="class_id" name="class_id" class="form-control" >
+                                            <option value=""><?php echo $this->lang->line('all_classes'); ?></option>
+                                            <?php
+                                            foreach ($classlist as $class) {
+                                                ?>
+                                                <option value="<?php echo $class['id'] ?>" <?php if (set_value('class_id') == $class['id']) echo "selected=selected" ?>><?php echo $class['class'] ?></option>
+                                                <?php
+                                                $count++;
+                                            }
+                                            ?>
+                                        </select>
+                                        <span class="text-danger"><?php echo form_error('class_id'); ?></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="exampleInputEmail1"><?php echo $this->lang->line('section'); ?></label><small class="req"> </small>
+                                        <select  id="section_id" name="section_id" class="form-control" >
+                                            <option value=""><?php echo $this->lang->line('select'); ?></option>
+                                        </select>
+                                        <span class="text-danger"><?php echo form_error('section_id'); ?></span>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-sm-12">
+                                    <div class="form-group">  
+                                        <button type="submit" class="btn btn-primary btn-sm pull-right"><i class="fa fa-search"></i> <?php echo $this->lang->line('search'); ?></button>
+                                    </div>  
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+
+                        <div class="row printing-btns">
+                                
+                            <a class="btn btn-default btn-xs pull-right" id="print" title="Print" onclick="printDiv()">
+                                <i class="fa fa-print"></i>
+                            </a> 
+                            
+                            <a class="btn btn-default btn-xs pull-right" title="Download Excel" id="btnExport" onclick="fnExcelReport();"> 
+                                <i class="fa fa-file-excel-o"></i> 
+                            </a>
+
+                            </div>
+                        <div class="box-body table-responsive" id="transfee">
+                            <div class="download_label">
+                                <?php echo $this->lang->line('fees') . " " . $this->lang->line('collection') . " " . $this->lang->line('report') . "<br>";
+                                    $this->customlib->get_postmessage();
+                                ?>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                
+                                <table class="table table-bordered datatable" id="headerTable">
+                                    <thead class="header">
+                                        <tr>
+                                            <th>Sr.</th>
+                                            <th>Student name</th>
+                                            <th>Father name</th>
+                                            <th>Mobile No.</th>
+                                            <th>Address</th>
+                                            <th>Class</th>
+                                            <th>Section</th>
+                                            <?php
+                                            $total_paid = $total_due = 0;
+                                            
+                                            if (!empty($results)) {
+                                                
+                                                $cat  = $results['category'];
+                                                $cat2 = $results['category'];
+
+                                                unset($results['category']);
+                                                
+                                                foreach($cat as $ca){
+                                                    
+                                                    echo '<th style="color:green;">'.$ca.'(Paid)</th>';
+                                                    echo '<th style="color:red;">'.$ca.'(Due)</th>';
+                                                }
+                                            } 
+
+                                            ?>
+                                            
+                                            <th style="color:green;">Transport(Paid)</th>
+                                            <th style="color:red;">Transport(Due)</th>
+                                            <th style="color:green;">Hostel(Paid)</th>
+                                            <th style="color:red;">Hostel(Due)</th>  
+
+                                            <?php foreach ($months as $key => $month) { ?>
+                                            
+                                            <th style="color:green;"> <?php echo $month; ?> (Paid) </th>
+                                            <th style="color:red;">   <?php echo $month; ?> (Due)  </th>
+                                            
+                                            <?php } ?>
+
+                                            <th style="color:green;"> Total(Paid) </th>
+                                            <th style="color:red;">   Total(Due)  </th>
+                                            <th style="color:black;"> Total fees  </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        <?php if (!empty($results)) {
+                                            
+                                            $count = 1;
+                                            $month_total = array();
+                                            $total_feess = $total_paids = $total_dues = 0;
+                                            
+                                            foreach ($results as $student_id => $types) {
+                                                
+                                                $total_paid = $total_due = 0;
+                                                
+                                                $due = $types['due'];
+                                                
+                                                unset($types['due']);
+                                                
+                                                $student = $this->student_model->getRecentRecord($student_id); 
+
+                                                $studentTransportDueFees = $this->studentfeemaster_model->getStudentFees( $student['student_session_id'] );
+
+
+                                                /*
+
+                                                foreach ($studentTransportDueFees as $item) {
+                                                    foreach ($item->fees as $key => $fee) {
+                                                        if ($fee->transport == 0) {
+                                                            unset($item->fees[$key]);
+                                                        }
+                                                    }
+                                                }
+
+                                                // To reindex the 'fees' array after removing elements
+                                                foreach ($studentTransportDueFees as $item) {
+                                                    
+                                                    $item->fees = array_values($item->fees);
+                                                }
+
+                                                */
+
+                                        ?>
+                                                
+                                        <tr>
+                                            <td><?php echo $count; ?></td>
+                                            <?php $count++; ?>
+                                            <td> 
+                                                <a href="<?php echo base_url('student/view/'.$student_id); ?>">
+                                                    <?php echo $student['firstname']; ?> 
+                                                    <?php echo $student['middlename']; ?> 
+                                                    <?php echo $student['lastname']; ?>
+                                                </a>
+                                            </td>
+                                            <td><?php echo $student['father_name']?></td>
+                                            <td><?php echo $student['mobileno']?></td>
+                                            <td><?php echo $student['current_address']?></td>
+                                            <td><?php echo $student['class']?></td>
+                                            <td><?php echo $student['section']?></td>
+                                                    
+                                            <?php  
+
+                                            foreach($cat as $ca){
+                                                        
+                                                echo '<td style="color:green;">';
+                                                        
+                                                    if(isset($types[$ca])){
+
+                                                        echo $types[$ca];
+                                                        $month_total[$ca.'_paid'] += $types[$ca];
+                                                        $total_paid += $types[$ca];
+
+                                                    }else {
+                                                                
+                                                        echo '0'; $month_total[$ca.'_paid']+=0;
+                                                    } 
+
+                                                echo '</td>';
+                                                echo '<td style="color:red;">';
+
+                                                    if(isset($due[$ca])){
+
+                                                        echo $due[$ca];
+                                                        $month_total[$ca.'_due'] += $due[$ca];
+                                                        $total_due += $due[$ca];
+
+                                                    }else {
+                                                        
+                                                        echo '0'; $month_total[$ca.'_due']+=0;
+                                                    } 
+
+                                                echo '</td>';
+                                                        
+                                            } ?>
+
+                                            <td style="color:green;">
+
+                                                <?php if(isset($types['transport'])){
+                                                            
+                                                    echo $types['transport'];
+                                                    $total_paid+=$types['transport'];
+                                                    $month_total['transport']+=$types['transport'];
+                                                        
+                                                }else{
+                                                    echo '0';
+                                                } ?>
+                                                            
+                                            </td>
+                                            <td style="color:red;">
+
+                                                <?php if(isset($due['transport'])){
+                                                            
+                                                    echo $due['transport'];
+                                                    $total_due+=$due['transport'];
+                                                    $month_total['transport_due']+=$due['transport'];
+                                                        
+                                                }else{
+                                                            
+                                                    echo '0';
+                                                        
+                                                } ?>
+                                                            
+                                            </td>
+                                            <td style="color:green;">
+
+                                                <?php if(isset($types['hostel'])){
+                                                        
+                                                    echo $types['hostel'];
+                                                    $total_paid+=$types['hostel'];
+                                                    $month_total['hostel']+=$types['hostel'];
+                                                        
+                                                }else{
+                                                        echo '0';
+                                                } ?>
+                                                            
+                                            </td>
+                                            <td style="color:red;">
+                                                    
+                                                <?php if(isset($due['hostel'])){
+                                                        
+                                                    echo $due['hostel'];
+                                                    $total_due+=$due['hostel'];
+                                                    $month_total['hostel_due']+=$due['hostel'];
+
+                                                }else{
+                                                        
+                                                    echo '0';
+
+                                                } ?>
+                                                            
+                                            </td>
+                                                
+                                            <?php foreach ($months as $month) { ?>
+                                            
+                                            <th style="color:green;" id="green-transport-<?php echo $month; ?>">
+                                                
+                                                <?php echo get_month_wise_due_transport_fee($student['student_session_id'],$month,'paid'); ?>
+                                            </th>
+                                            <th style="color:red;" id="red-transport-<?php echo $month; ?>">
+                                                
+                                                <?php echo get_month_wise_due_transport_fee($student['student_session_id'],$month,'due'); ?>
+                                            </th>
+
+                                            <?php } ?>
+
+                                            <td style="color:green;"><?php echo $total_paid;?></td>
+                                            <td style="color:red;">
+                                                <?php
+
+                                                    echo $total_due;
+                                                    $total_feess += $total_paid + $total_due + $types['discount'];
+                                                    $total_paids += $total_paid;
+                                                    $total_dues  += $total_due;
+                                               
+                                                ?>
+                                            </td>
+                                            <td><?php echo $total_paid + $total_due + $types['discount']; ?></td>
+                                                  
+                                        </tr>
+                                                
+                                        <?php } ?>
+
+                                        <tr class="box box-solid total-bg">
+                                            <td><b>Total</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="30"></td>
+
+                                            <?php foreach($cat as $ca){
+
+                                                echo '<td>'.$month_total[$ca.'_paid'].'</td>';
+                                                echo '<td  style="color:red;">'.$month_total[$ca.'_due'].'</td>';
+                                            
+                                            } ?>
+                                                    
+                                            <td style="font-weight:bold"><?php echo $month_total['transport']; ?></td>
+                                            <td style="font-weight:bold;color:red;">
+                                                <?php echo $month_total['transport_due']; ?>
+                                            </td>
+                                            <td style="font-weight:bold"><?php echo $month_total['hostel']; ?></td>
+                                            <td style="font-weight:bold;color:red;">
+                                                <?php echo $month_total['hostel_due']; ?>
+                                            </td>
+                                            <td style="font-weight:bold;color:green;"><?php echo $total_paids; ?></td>
+                                            <td style="font-weight:bold;color:red;"><?php echo $total_dues; ?></td>
+                                            <td style="font-weight:bold"><?php echo $total_feess; ?></td>
+                                        </tr>
+                                        
+                                        <?php } ?>
+                                    
+                                    </tbody>
+                                </table>
+                            
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div> 
+        </div>   
+</div>  
+</section>
+</div>
+<iframe id="txtArea1" style="display:none"></iframe>
+<script type="text/javascript">
+    function getSectionByClass(class_id, section_id) {
+        if (class_id !== "" && section_id !== "") {
+            $('#section_id').html("");
+            var base_url = '<?php echo base_url() ?>';
+            var div_data = '<option value=""><?php echo $this->lang->line('select'); ?></option>';
+            $.ajax({
+                type: "GET",
+                url: base_url + "sections/getByClass",
+                data: {'class_id': class_id},
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, obj)
+                    {
+                        var sel = "";
+                        if (section_id === obj.section_id) {
+                            sel = "selected";
+                        }
+                        div_data += "<option value=" + obj.section_id + " " + sel + ">" + obj.section + "</option>";
+                    });
+                    $('#section_id').append(div_data);
+                }
+            });
+        }
+    }
+
+    $(document).ready(function () {
+
+
+        $(document).on('change', '#class_id', function (e) {
+            $('#section_id').html("");
+            var class_id = $(this).val();
+            var base_url = '<?php echo base_url() ?>';
+            var div_data = '<option value=""><?php echo $this->lang->line('select'); ?></option>';
+            $.ajax({
+                type: "GET",
+                url: base_url + "sections/getByClass",
+                data: {'class_id': class_id},
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, obj)
+                    {
+                        div_data += "<option value=" + obj.section_id + ">" + obj.section + "</option>";
+                    });
+                    $('#section_id').append(div_data);
+                }
+            });
+        });
+var class_id = $('#class_id').val();
+        var section_id = '<?php echo set_value('section_id') ?>';
+        getSectionByClass(class_id, section_id);
+        
+    });
+   
+
+</script>
+<script>
+
+
+
+    document.getElementById("print").style.display = "block";
+    document.getElementById("btnExport").style.display = "block";
+    document.getElementById("heading").style.display = "none";
+
+    function printDiv() {
+      
+        var divElements = document.getElementById('transfee').innerHTML;
+       
+        newWin = window.open("");
+        newWin.document.write(divElements);
+        newWin.print();
+        //newWin.close();
+    }
+
+    function fnExcelReport() {
+    
+        var tab_text = '<table border="2px">';
+        var textRange;
+        var j = 0;
+
+        var tab = document.getElementById('headerTable'); // id of table
+
+        for (j = 0; j < tab.rows.length; j++) {
+            tab_text = tab_text + tab.rows[j].innerHTML + '</tr>';
+        }
+
+        tab_text = tab_text + '</table>';
+        tab_text = tab_text.replace(/<A[^>]*>|<\/A>/g, ''); // remove if you want links in your table
+        tab_text = tab_text.replace(/<img[^>]*>/gi, ''); // remove if you want images in your table
+        tab_text = tab_text.replace(/<input[^>]*>|<\/input>/gi, ''); // removes input params
+
+        var ua = window.navigator.userAgent;
+        var msie = ua.indexOf('MSIE ');
+
+        if (msie > 0 || !!navigator.userAgent.match(/Trident.*rv\:11\./)) {
+            // If Internet Explorer
+            var txtArea1 = document.createElement('textarea');
+            txtArea1.document.open('txt/html', 'replace');
+            txtArea1.document.write(tab_text);
+            txtArea1.document.close();
+            txtArea1.focus();
+            sa = txtArea1.document.execCommand('SaveAs', true, 'paid_due_head_wise_collection_report.xls');
+        } else {
+            // Other browsers
+            var link = document.createElement('a');
+            link.setAttribute('href', 'data:application/vnd.ms-excel,' + encodeURIComponent(tab_text));
+            link.setAttribute('download', 'paid_due_head_wise_collection_report.xls');
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        return sa;
+    }
+
+</script>
+
+<script type="text/javascript">
+    
+    $(document).ready(function () {
+        $('.table-fixed-header').fixedHeader();
+    });
+
+    //  $(window).on('resize', function () {
+    //    $('.header-copy').width($('.table-fixed-header').width())
+    //});
+
+    (function ($) {
+
+        $.fn.fixedHeader = function (options) {
+            var config = {
+                topOffset: 50
+                        //bgColor: 'white'
+            };
+            if (options) {
+                $.extend(config, options);
+            }
+
+            return this.each(function () {
+                var o = $(this);
+
+                var $win = $(window);
+                var $head = $('thead.header', o);
+                var isFixed = 0;
+                var headTop = $head.length && $head.offset().top - config.topOffset;
+
+                function processScroll() {
+                    if (!o.is(':visible')) {
+                        return;
+                    }
+                    if ($('thead.header-copy').size()) {
+                        $('thead.header-copy').width($('thead.header').width());
+                    }
+                    var i;
+                    var scrollTop = $win.scrollTop();
+                    var t = $head.length && $head.offset().top - config.topOffset;
+                    if (!isFixed && headTop !== t) {
+                        headTop = t;
+                    }
+                    if (scrollTop >= headTop && !isFixed) {
+                        isFixed = 1;
+                    } else if (scrollTop <= headTop && isFixed) {
+                        isFixed = 0;
+                    }
+                    isFixed ? $('thead.header-copy', o).offset({
+                        left: $head.offset().left
+                    }).removeClass('hide') : $('thead.header-copy', o).addClass('hide');
+                }
+                $win.on('scroll', processScroll);
+
+                // hack sad times - holdover until rewrite for 2.1
+                $head.on('click', function () {
+                    if (!isFixed) {
+                        setTimeout(function () {
+                            $win.scrollTop($win.scrollTop() - 47);
+                        }, 10);
+                    }
+                });
+
+                $head.clone().removeClass('header').addClass('header-copy header-fixed').appendTo(o);
+                var header_width = $head.width();
+                o.find('thead.header-copy').width(header_width);
+                o.find('thead.header > tr:first > th').each(function (i, h) {
+                    var w = $(h).width();
+                    o.find('thead.header-copy> tr > th:eq(' + i + ')').width(w);
+                });
+                $head.css({
+                    margin: '0 auto',
+                    width: o.width(),
+                    'background-color': config.bgColor
+                });
+                processScroll();
+            });
+        };
+
+    })(jQuery);
+
+</script>
